@@ -42,11 +42,20 @@ def main() -> None:
         raise SystemExit(f"entry length {len(text)} is outside the 1-180 gate")
     if not text.strip():
         raise SystemExit("entry is only whitespace")
+    if "\n" in text or "\r" in text:
+        raise SystemExit("entry must be exactly one line (no newline characters)")
 
     os.makedirs(out_dir, exist_ok=True)
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(text)
+
+    # Read back and verify byte-identical before exiting: the file the
+    # grader reads must be exactly the text we validated above.
+    with open(path, "r", encoding="utf-8", newline="") as handle:
+        written = handle.read()
+    if written != text:
+        raise SystemExit("read-back mismatch: entry.txt differs from expected text")
 
 
 if __name__ == "__main__":
